@@ -1,0 +1,194 @@
+@import "tailwindcss";
+
+/* Class-based dark mode (toggled on <html> by ThemeToggle / init script) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Bricolage Grotesque", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-paper: #f5f2ea;
+  --color-cream: #ede8da;
+  --color-sand: #e3dbc7;
+  --color-line: #d5cdb6;
+  --color-card: #fcfbf7;
+  --color-ink: #1a231b;
+  --color-moss: #5b6754;
+  --color-pine: #10654b;
+  --color-pine-deep: #0b4531;
+  --color-pine-tint: #dcebe1;
+  --color-clay: #de5518;
+  --color-clay-deep: #b23f0d;
+  --color-clay-tint: #fbe8dc;
+  --color-sun: #f3b83b;
+  --color-sun-tint: #fdf3da;
+  --color-danger: #b3261e;
+  --color-danger-tint: #f9e2e0;
+
+  --shadow-block: 0 3px 0 0 var(--color-ink);
+  --shadow-block-sm: 0 2px 0 0 var(--color-ink);
+  --shadow-lift: 0 14px 28px -14px rgba(0, 0, 0, 0.35);
+}
+
+/* Dark theme: same design, inverted paper-and-ink palette.
+   All utilities reference these variables, so one override re-skins everything. */
+.dark {
+  --color-paper: #131613;
+  --color-cream: #1b1f1b;
+  --color-sand: #262c26;
+  --color-line: #39413a;
+  --color-card: #1a1e1a;
+  --color-ink: #e9e6da;
+  --color-moss: #9faba0;
+  --color-pine: #34a57c;
+  --color-pine-deep: #8fd8b8;
+  --color-pine-tint: #143527;
+  --color-clay: #ff7a3f;
+  --color-clay-deep: #ffb494;
+  --color-clay-tint: #3b2318;
+  --color-sun: #ffc94d;
+  --color-sun-tint: #33290f;
+  --color-danger: #ff6b61;
+  --color-danger-tint: #3b1d1a;
+  --shadow-lift: 0 14px 28px -14px rgba(0, 0, 0, 0.7);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+}
+
+::selection {
+  background: var(--color-sun);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-clay);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Subtle film-grain overlay for a tactile, printed feel */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.7'/%3E%3C/svg%3E");
+}
+
+/* ---------- Signature motion ---------- */
+
+@keyframes wavebar {
+  0%,
+  100% {
+    transform: scaleY(0.22);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ping-soft {
+  0% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+@keyframes blinkdot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.wave-bar {
+  animation: wavebar 1.15s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.marquee-track {
+  animation: marquee 30s linear infinite;
+}
+
+.rise {
+  animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.rec-ping {
+  animation: ping-soft 1.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.blink {
+  animation: blinkdot 1.2s ease-in-out infinite;
+}
+
+.float-slow {
+  animation: float-slow 5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wave-bar,
+  .marquee-track,
+  .rise,
+  .rec-ping,
+  .blink,
+  .float-slow {
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Big, easy-to-tap form controls for low-end devices */
+input,
+textarea,
+select {
+  font-size: 16px; /* prevents iOS zoom-on-focus */
+}

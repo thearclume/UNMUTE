@@ -1,0 +1,45 @@
+# UNMUTE — one-command startup:  docker compose up --build
+# The app starts WITHOUT any API keys. To enable spoken answers, set
+# WISPR_API_KEY (e.g. `WISPR_API_KEY=sk_live_... docker compose up --build`).
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: unmute
+      POSTGRES_PASSWORD: unmute
+      POSTGRES_DB: unmute
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U unmute -d unmute"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Container-network URL to the db service (same credentials as above).
+      DATABASE_URL: postgresql://unmute:unmute@db:5432/unmute
+      # Optional — leave empty to run without the voice service.
+      WISPR_API_KEY: ${WISPR_API_KEY:-}
+    ports:
+      - "3000:3000"
+    volumes:
+      # Persists admin web-config (data/config.json) across container rebuilds.
+      - appdata:/app/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
+volumes:
+  pgdata:
+  appdata:
